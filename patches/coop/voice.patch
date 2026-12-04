@@ -1,0 +1,656 @@
+diff --git a/.gitignore b/.gitignore
+index 5b4b75b..31431fb 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -11,3 +11,25 @@ logic-md/
+ engine-ci/
+ releases/
+ __pycache__/
++
++# Private project notes, plans and prompts. Only reviewed public docs are tracked.
++/*.[mM][dD]
++/*.rst
++/*.adoc
++/*.pdf
++/*.doc
++/*.docx
++/*.odt
++!/README.md
++!/README.ru.md
++/docs/*
++!/docs/COOP_API.md
++!/docs/debug.md
++!/docs/debug.ru.md
++!/docs/game-settings.md
++!/docs/game-settings.ru.md
++/.agents/
++/.claude/
++/.codex/
++/.opencode/
++/tests/tools/fixtures/schedule/build-57/
+diff --git a/gamedata/configs/text/eng/st_coop_hud.xml b/gamedata/configs/text/eng/st_coop_hud.xml
+index 44f776d..b41426b 100644
+--- a/gamedata/configs/text/eng/st_coop_hud.xml
++++ b/gamedata/configs/text/eng/st_coop_hud.xml
+@@ -2,7 +2,7 @@
+ <!-- Anomaly Coop: HUD v2 (compass bar, team panel, ping), docs\HUD_V2.md. windows-1251, CRLF. -->
+ <string_table>
+ 	<string id="st_coop_hud_heading">
+-		<text>%d°</text>
++		<text>%dВ°</text>
+ 	</string>
+ 	<string id="st_coop_hud_dir_n">
+ 		<text>N</text>
+@@ -41,13 +41,13 @@
+ 		<text>How many degrees the compass bar shows from end to end.</text>
+ 	</string>
+ 	<string id="st_coop_hud_fov_120">
+-		<text>120°</text>
++		<text>120В°</text>
+ 	</string>
+ 	<string id="st_coop_hud_fov_160">
+-		<text>160°</text>
++		<text>160В°</text>
+ 	</string>
+ 	<string id="st_coop_hud_fov_200">
+-		<text>200°</text>
++		<text>200В°</text>
+ 	</string>
+ 	<string id="st_coop_hud_ping_note">
+ 		<text>Ping: the "Co-op: ping" key in Controls / Common (mouse 5 unless taken). It marks the point you look at for 20 s for the whole group.</text>
+@@ -55,4 +55,48 @@
+ 	<string id="kb_coop_ping">
+ 		<text>Co-op: ping</text>
+ 	</string>
++	<string id="ui_mm_coop_coop_player_voice_mode"><text>Voice activation mode</text></string>
++	<string id="ui_mm_coop_coop_player_voice_mode_desc"><text>Transmit while holding a key or automatically when your voice passes the threshold.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_key"><text>Push-to-talk key</text></string>
++	<string id="ui_mm_coop_coop_player_voice_key_desc"><text>Key used by Push-to-talk mode. VAD mode does not require this key.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_threshold"><text>Microphone activation threshold</text></string>
++	<string id="ui_mm_coop_coop_player_voice_threshold_desc"><text>VAD sensitivity: lower it if speech is not detected; raise it if background noise is transmitted.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_input"><text>Microphone</text></string>
++	<string id="ui_mm_coop_coop_player_voice_input_desc"><text>Choose the device index shown by coop_voice_devices in the console; -1 selects the Windows default.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_output"><text>Playback device</text></string>
++	<string id="ui_mm_coop_coop_player_voice_output_desc"><text>Choose the device index shown by coop_voice_devices in the console; -1 selects the Windows default.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_test"><text>Hear yourself in voice chat</text></string>
++	<string id="ui_mm_coop_coop_player_voice_test_desc"><text>Returns your voice packets through the server for playback. You hear yourself only while PTT or VAD is transmitting.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_hud"><text>Voice status on the HUD</text></string>
++	<string id="ui_mm_coop_coop_player_voice_hud_desc"><text>Show the microphone state, the PTT key or the VAD threshold, and who is speaking under the chat feed.</text></string>
++	<string id="st_coop_voice_ptt"><text>Push-to-talk (PTT)</text></string>
++	<string id="st_coop_voice_vad"><text>Voice activation (VAD)</text></string>
++	<string id="st_coop_voice_key_v"><text>V</text></string>
++	<string id="st_coop_voice_key_b"><text>B</text></string>
++	<string id="st_coop_voice_key_g"><text>G</text></string>
++	<string id="st_coop_voice_key_t"><text>T</text></string>
++	<string id="st_coop_voice_key_y"><text>Y</text></string>
++	<string id="st_coop_voice_key_h"><text>H</text></string>
++	<string id="st_coop_voice_device_default"><text>Windows default</text></string>
++	<string id="st_coop_voice_devices_note"><text>Device names and indexes: open the console and run coop_voice_devices. Test the microphone with the button above.</text></string>
++	<string id="st_coop_voice_speaking"><text>speaking</text></string>
++	<string id="st_coop_voice_device_input_1"><text>Microphone 1</text></string>
++	<string id="st_coop_voice_device_output_1"><text>Playback device 1</text></string>
++	<string id="st_coop_voice_device_input_2"><text>Microphone 2</text></string>
++	<string id="st_coop_voice_device_output_2"><text>Playback device 2</text></string>
++	<string id="st_coop_voice_device_input_3"><text>Microphone 3</text></string>
++	<string id="st_coop_voice_device_output_3"><text>Playback device 3</text></string>
++	<string id="st_coop_voice_device_input_4"><text>Microphone 4</text></string>
++	<string id="st_coop_voice_device_output_4"><text>Playback device 4</text></string>
++	<string id="st_coop_voice_device_input_5"><text>Microphone 5</text></string>
++	<string id="st_coop_voice_device_output_5"><text>Playback device 5</text></string>
++	<string id="st_coop_voice_device_input_6"><text>Microphone 6</text></string>
++	<string id="st_coop_voice_device_output_6"><text>Playback device 6</text></string>
++	<string id="st_coop_voice_device_input_7"><text>Microphone 7</text></string>
++	<string id="st_coop_voice_device_output_7"><text>Playback device 7</text></string>
++	<string id="st_coop_voice_device_input_8"><text>Microphone 8</text></string>
++	<string id="st_coop_voice_device_output_8"><text>Playback device 8</text></string>
++	<string id="kb_coop_voice"><text>Co-op: voice transmission</text></string>
++	<string id="st_coop_voice_speaking"><text>speaking</text></string>
++	<string id="st_coop_voice_key_controls"><text>Voice key: Options -&gt; Controls -&gt; Common</text></string>
+ </string_table>
+diff --git a/gamedata/configs/text/rus/st_coop_hud.xml b/gamedata/configs/text/rus/st_coop_hud.xml
+index 8b9c8fa..bd65495 100644
+--- a/gamedata/configs/text/rus/st_coop_hud.xml
++++ b/gamedata/configs/text/rus/st_coop_hud.xml
+@@ -55,4 +55,48 @@
+ 	<string id="kb_coop_ping">
+ 		<text>Кооп: пинг</text>
+ 	</string>
++	<string id="ui_mm_coop_coop_player_voice_mode"><text>Режим голосовой активации</text></string>
++	<string id="ui_mm_coop_coop_player_voice_mode_desc"><text>Передача голоса при удержании клавиши или автоматически по уровню голоса.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_key"><text>Клавиша передачи голоса</text></string>
++	<string id="ui_mm_coop_coop_player_voice_key_desc"><text>Клавиша для режима Push-to-talk. В режиме VAD эта клавиша не нужна.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_threshold"><text>Порог активации микрофона</text></string>
++	<string id="ui_mm_coop_coop_player_voice_threshold_desc"><text>Чувствительность VAD: уменьшите значение, если голос не распознаётся; увеличьте, если передаётся фоновый шум.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_input"><text>Микрофон</text></string>
++	<string id="ui_mm_coop_coop_player_voice_input_desc"><text>Выберите устройство по номеру из списка coop_voice_devices в консоли; -1 означает устройство Windows по умолчанию.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_output"><text>Устройство воспроизведения</text></string>
++	<string id="ui_mm_coop_coop_player_voice_output_desc"><text>Выберите устройство по номеру из списка coop_voice_devices в консоли; -1 означает устройство Windows по умолчанию.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_test"><text>Слышать себя в голосовом чате</text></string>
++	<string id="ui_mm_coop_coop_player_voice_test_desc"><text>Возвращает ваши голосовые пакеты через сервер для воспроизведения. Вы слышите себя только во время передачи по PTT или VAD.</text></string>
++	<string id="ui_mm_coop_coop_player_voice_hud"><text>Индикатор голоса на HUD</text></string>
++	<string id="ui_mm_coop_coop_player_voice_hud_desc"><text>Показывать состояние микрофона, клавишу PTT или порог VAD и имя говорящего под чатом.</text></string>
++	<string id="st_coop_voice_ptt"><text>Режим Push-to-talk (PTT)</text></string>
++	<string id="st_coop_voice_vad"><text>По голосу (VAD)</text></string>
++	<string id="st_coop_voice_key_v"><text>V</text></string>
++	<string id="st_coop_voice_key_b"><text>B</text></string>
++	<string id="st_coop_voice_key_g"><text>G</text></string>
++	<string id="st_coop_voice_key_t"><text>T</text></string>
++	<string id="st_coop_voice_key_y"><text>Y</text></string>
++	<string id="st_coop_voice_key_h"><text>H</text></string>
++	<string id="st_coop_voice_device_default"><text>По умолчанию Windows</text></string>
++	<string id="st_coop_voice_devices_note"><text>Номера и имена устройств: откройте консоль и выполните coop_voice_devices. После выбора можно проверить микрофон кнопкой выше.</text></string>
++	<string id="st_coop_voice_speaking"><text>говорит</text></string>
++	<string id="st_coop_voice_device_input_1"><text>Микрофон 1</text></string>
++	<string id="st_coop_voice_device_output_1"><text>Устройство 1</text></string>
++	<string id="st_coop_voice_device_input_2"><text>Микрофон 2</text></string>
++	<string id="st_coop_voice_device_output_2"><text>Устройство 2</text></string>
++	<string id="st_coop_voice_device_input_3"><text>Микрофон 3</text></string>
++	<string id="st_coop_voice_device_output_3"><text>Устройство 3</text></string>
++	<string id="st_coop_voice_device_input_4"><text>Микрофон 4</text></string>
++	<string id="st_coop_voice_device_output_4"><text>Устройство 4</text></string>
++	<string id="st_coop_voice_device_input_5"><text>Микрофон 5</text></string>
++	<string id="st_coop_voice_device_output_5"><text>Устройство 5</text></string>
++	<string id="st_coop_voice_device_input_6"><text>Микрофон 6</text></string>
++	<string id="st_coop_voice_device_output_6"><text>Устройство 6</text></string>
++	<string id="st_coop_voice_device_input_7"><text>Микрофон 7</text></string>
++	<string id="st_coop_voice_device_output_7"><text>Устройство 7</text></string>
++	<string id="st_coop_voice_device_input_8"><text>Микрофон 8</text></string>
++	<string id="st_coop_voice_device_output_8"><text>Устройство 8</text></string>
++	<string id="kb_coop_voice"><text>Кооператив: передача голоса</text></string>
++	<string id="st_coop_voice_speaking"><text>говорит</text></string>
++	<string id="st_coop_voice_key_controls"><text>Кнопка передачи голоса: Настройки -&gt; Управление -&gt; Общее</text></string>
+ </string_table>
+diff --git a/gamedata/configs/ui/textures_descr/ui_coop_hud.xml b/gamedata/configs/ui/textures_descr/ui_coop_hud.xml
+index 3a7b137..ce40b0e 100644
+--- a/gamedata/configs/ui/textures_descr/ui_coop_hud.xml
++++ b/gamedata/configs/ui/textures_descr/ui_coop_hud.xml
+@@ -36,6 +36,7 @@
+ 		<texture id="coop_hud_npc" x="192" y="128" width="32" height="32"/>
+ 		<texture id="coop_hud_sleep" x="224" y="128" width="32" height="32"/>
+ 		<texture id="coop_hud_transition" x="0" y="160" width="32" height="32"/>
++		<texture id="coop_hud_mic" x="128" y="160" width="32" height="32"/>
+ 		<texture id="coop_hud_white" x="130" y="66" width="4" height="4"/>
+ 		<texture id="coop_hud_bar_bg" x="0" y="98" width="256" height="4"/>
+ 		<texture id="coop_hud_bar_line" x="0" y="114" width="256" height="4"/>
+diff --git a/gamedata/configs/ui/ui_coop_core.xml b/gamedata/configs/ui/ui_coop_core.xml
+index 66ef2be..d96a89e 100644
+--- a/gamedata/configs/ui/ui_coop_core.xml
++++ b/gamedata/configs/ui/ui_coop_core.xml
+@@ -39,8 +39,21 @@
+ 		<line x="0" y="0" width="560" height="18" stretch="1">
+ 			<text complex_mode="1" r="225" g="225" b="225" align="l" vert_align="t" font="letterica16"/>
+ 		</line>
++		<voice_icon x="0" y="0" width="12" height="12" stretch="1"><texture>coop_hud_mic</texture></voice_icon>
+ 	</chat_feed>
+ 
++	<!-- Self voice status (scripts\coop_hud_voice.script): the microphone icon plus the PTT key or the VAD threshold,
++	     green while the local microphone transmits, cyan with the nick of a speaking teammate. Toggle: Options > Co-op. -->
++	<voice_status x="18" y="540" width="320" height="20" stretch="1">
++		<texture r="0" g="0" b="0" a="90">coop_ally_white</texture>
++		<icon x="0" y="2" width="14" height="14" stretch="1">
++			<texture>coop_hud_mic</texture>
++		</icon>
++		<label x="18" y="0" width="300" height="18" stretch="1">
++			<text complex_mode="0" r="220" g="220" b="220" align="l" vert_align="c" font="letterica16"/>
++		</label>
++	</voice_status>
++
+ 	<!-- Team panel ("Visor", TZ 6.13 / R61: the owner's v1 frame; scripts\coop_core_hud.script UICoopParty): one row per
+ 	     other player, top left, rows straight under each other (58 px at 1080), the whole panel one root on the near depth
+ 	     layer (coop_hud_depth). These nodes give the textures and fonts; the script places and sizes everything (its own
+@@ -61,6 +74,9 @@
+ 		<icon x="0" y="0" width="12" height="12" stretch="1">
+ 			<texture>coop_hud_dot</texture>
+ 		</icon>
++		<voice x="0" y="0" width="12" height="12" stretch="1">
++			<texture>coop_hud_mic</texture>
++		</voice>
+ 		<arrow x="0" y="0" width="10" height="10" stretch="1" heading="1">
+ 			<texture>coop_hud_arrow</texture>
+ 		</arrow>
+diff --git a/gamedata/scripts/coop_core_chat.script b/gamedata/scripts/coop_core_chat.script
+index e0263eb..c65e910 100644
+--- a/gamedata/scripts/coop_core_chat.script
++++ b/gamedata/scripts/coop_core_chat.script
+@@ -114,11 +114,14 @@ local function save_history()
+ 	if not (api and api.stash_set) then return end
+ 	local cm = rawget(_G, "coop_main")
+ 	if not (cm and cm.encode) then return end
+-	local t = { n = #lines }
+-	for i, l in ipairs(lines) do
+-		t["k" .. i] = l.kind
+-		t["n" .. i] = l.nick or ""
+-		t["t" .. i] = l.text
++	local t = { n = 0 }
++	for _, l in ipairs(lines) do
++		if not l.transient then
++			t.n = t.n + 1
++			t["k" .. t.n] = l.kind
++			t["n" .. t.n] = l.nick or ""
++			t["t" .. t.n] = l.text
++		end
+ 	end
+ 	pcall(api.stash_set, STASH_KEY, cm.encode(t))
+ end
+@@ -146,8 +149,8 @@ end
+ 
+ local GUI -- forward: the chat window
+ 
+-local function add(kind, nick, text)
+-	lines[#lines + 1] = { kind = kind, nick = nick, text = clean(text), at = time_global() }
++local function add(kind, nick, text, voice)
++	lines[#lines + 1] = { kind = kind, nick = nick, text = clean(text), voice = voice and true or false, at = time_global() }
+ 	while #lines > MAX_LINES do table.remove(lines, 1) end
+ 	version = version + 1
+ 	save_history()
+@@ -155,6 +158,7 @@ local function add(kind, nick, text)
+ end
+ 
+ local function line_text(l)
++	if l.voice and l.nick and l.nick ~= "" then return l.nick .. " " .. l.text end
+ 	if l.kind == "sys" or not l.nick or l.nick == "" then return l.text end
+ 	return l.nick .. ": " .. l.text
+ end
+@@ -179,7 +183,7 @@ local function line_rich(l, alpha)
+ 	local body = string_format("%%c[%d,%d,%d,%d]", alpha, c[1], c[2], c[3])
+ 	if l.kind == "sys" or not l.nick or l.nick == "" then return body .. l.text end
+ 	local n = nick_rgb(l.nick) or c
+-	return string_format("%%c[%d,%d,%d,%d]", alpha, n[1], n[2], n[3]) .. l.nick .. ":" .. body .. " " .. l.text
++	return string_format("%%c[%d,%d,%d,%d]", alpha, n[1], n[2], n[3]) .. l.nick .. (l.voice and " " or ":") .. body .. " " .. l.text
+ end
+ 
+ local function argb(kind, alpha)
+@@ -187,6 +191,10 @@ local function argb(kind, alpha)
+ 	return GetARGB(alpha or 255, c[1], c[2], c[3])
+ end
+ 
++function voice_notice(nick, text)
++	add("self", nick, text, true)
++end
++
+ -- A local line, not sent to anybody.
+ function system(text)
+ 	add("sys", nil, tostring(text or ""))
+@@ -222,6 +230,10 @@ local function cmd_players()
+ 	system(string_format("%s %d", tr("st_coop_core_players", "Players:"), #list))
+ 	for _, p in ipairs(list) do
+ 		local parts = { tostring(p.nick) }
++		local coop_api = rawget(_G, "coop")
++		if not p.is_self and coop_api and coop_api.voice_speaking and p.avatar_id and coop_api.voice_speaking(p.avatar_id) then
++			parts[#parts + 1] = tr("st_coop_voice_speaking", "speaking")
++		end
+ 		if host_badge(p) then parts[#parts + 1] = tr("st_coop_core_tag_host", "(host)") end
+ 		if p.is_self then
+ 			parts[#parts + 1] = tr("st_coop_core_tag_you", "(you)")
+@@ -452,7 +464,7 @@ function UICoopChatFeed:__init() super()
+ 	local xml = CScriptXmlInit()
+ 	xml:ParseFile(XML_FILE)
+ 	self.box = xml:InitStatic("chat_feed", self)
+-	self.rows, self.plates = {}, {}
++	self.rows, self.plates, self.icons = {}, {}, {}
+ 	for i = 1, FEED_LINES do
+ 		local p = xml:InitStatic("chat_feed:plate", self.box) -- dark plate under the line, sized to the text
+ 		p:Show(false)
+@@ -462,6 +474,9 @@ function UICoopChatFeed:__init() super()
+ 		local r = xml:InitTextWnd("chat_feed:line", self.box)
+ 		r:Show(false)
+ 		self.rows[i] = r
++		local icon = xml:InitStatic("chat_feed:voice_icon", self.box)
++		icon:Show(false)
++		self.icons[i] = icon
+ 	end
+ 	self.line_w = self.rows[1]:GetWidth()
+ 	self.next_at = 0
+@@ -491,14 +506,15 @@ function UICoopChatFeed:Refresh(tg)
+ 			local age = l.at >= 0 and (tg - l.at) or FEED_MS
+ 			if age >= FEED_MS or used >= FEED_LINES then break end
+ 			used = used + 1
+-			local r, p = rows[used], plates[used]
++			local r, p, icon = rows[used], plates[used], self.icons[used]
++			local icon_offset = l.voice and 17 or 0
+ 			local left = FEED_MS - age
+ 			local alpha = left < FADE_MS and math.floor(255 * left / FADE_MS) or 255
+ 			-- width of the plain text first (AdjustWidthToText counts colour codes too), then the coloured one
+-			r:SetWndSize(vector2():set(max_w, r:GetHeight()))
++			r:SetWndSize(vector2():set(max_w - icon_offset, r:GetHeight()))
+ 			r:SetText(line_text(l))
+ 			r:AdjustWidthToText()
+-			local w = math.min(r:GetWidth(), max_w)
++			local w = math.min(r:GetWidth(), max_w - icon_offset)
+ 			r:SetWndSize(vector2():set(w, r:GetHeight()))
+ 			r:SetText(line_rich(l, alpha))
+ 			r:AdjustHeightToText()
+@@ -507,19 +523,25 @@ function UICoopChatFeed:Refresh(tg)
+ 				used = used - 1
+ 				break
+ 			end
+-			r:SetWndPos(vector2():set(PLATE_PAD_X, y + PLATE_PAD_Y))
++			r:SetWndPos(vector2():set(PLATE_PAD_X + icon_offset, y + PLATE_PAD_Y))
+ 			r:SetTextColor(argb(l.kind, alpha))
+ 			r:Show(true)
+ 			p:SetWndPos(vector2():set(0, y))
+-			p:SetWndSize(vector2():set(w + PLATE_PAD_X * 2, r:GetHeight() + PLATE_PAD_Y * 2))
++			p:SetWndSize(vector2():set(w + PLATE_PAD_X * 2 + icon_offset, r:GetHeight() + PLATE_PAD_Y * 2))
+ 			p:SetTextureColor(GetARGB(math.floor(PLATE_ALPHA * alpha / 255), 0, 0, 0))
+ 			p:Show(true)
++			icon:Show(l.voice and true or false)
++			if l.voice then
++				icon:SetWndPos(vector2():set(PLATE_PAD_X, y + PLATE_PAD_Y + 1))
++				icon:SetTextureColor(GetARGB(alpha, 125, 255, 207))
++			end
+ 			y = y - PLATE_GAP
+ 		end
+ 	end
+ 	for i = used + 1, FEED_LINES do
+ 		rows[i]:Show(false)
+ 		plates[i]:Show(false)
++		self.icons[i]:Show(false)
+ 	end
+ end
+ 
+@@ -606,8 +628,25 @@ local function unregister_stale()
+ end
+ 
+ local next_tick = 0
++local self_voice_line
+ local function actor_on_update()
+ 	local tg = time_global()
++	local speaking = api and api.voice_self_speaking and call("voice_self_speaking") or false
++	if speaking then
++		if not self_voice_line then
++			self_voice_line = { kind = "self", nick = my_nick() or "", text = tr("st_coop_voice_speaking", "speaking"), voice = true, at = tg, transient = true }
++			lines[#lines + 1] = self_voice_line
++			version = version + 1
++		else
++			self_voice_line.at = tg -- keep the mic badge visible only while PTT/VAD is active
++		end
++	elseif self_voice_line then
++		for i = #lines, 1, -1 do
++			if lines[i] == self_voice_line then table.remove(lines, i); break end
++		end
++		self_voice_line = nil
++		version = version + 1
++	end
+ 	if tg < next_tick then return end
+ 	next_tick = tg + 500
+ 	unregister_stale()
+diff --git a/gamedata/scripts/coop_core_hud.script b/gamedata/scripts/coop_core_hud.script
+index 95e571b..066bdec 100644
+--- a/gamedata/scripts/coop_core_hud.script
++++ b/gamedata/scripts/coop_core_hud.script
+@@ -630,6 +630,7 @@ function UICoopParty:AddRows(want)
+ 		r.name_sh = el(xml:InitTextWnd("team_row:label", b))
+ 		r.name = el(xml:InitTextWnd("team_row:label", b))
+ 		r.host = el(xml:InitStatic("team_row:icon", b))
++		r.voice = el(xml:InitStatic("team_row:voice", b))
+ 		r.dist_sh = el(xml:InitTextWnd("team_row:label", b))
+ 		r.dist = el(xml:InitTextWnd("team_row:label", b))
+ 		r.arrow = el(xml:InitStatic("team_row:arrow", b))
+@@ -642,6 +643,7 @@ function UICoopParty:AddRows(want)
+ 		r.measure_s:Show(false)
+ 		for _, p in ipairs(r.pulses) do p.e:Show(false) end
+ 		r.head.e:Show(false)
++		r.voice.e:Show(false)
+ 		r.beats = {}
+ 		pcall(function() r.arrow.e:EnableHeading(true) end)
+ 		pcall(function() r.name.e:SetEllipsis(true) end)
+@@ -694,6 +696,7 @@ function UICoopParty:LayoutRow(r)
+ 	-- turned (heading): the box stays square in units, the engine squeezes it across
+ 	put(r.arrow, 0, 0, uy(V.arrow), uy(V.arrow))
+ 	put(r.host, 0, uy(V.star_y), ux(m, V.star), uy(V.star))
++	put(r.voice, 0, 0, ux(m, 12), uy(12))
+ 	local star, needle = tex3("host_star"), tex3("needle")
+ 	if star then set_tex(r.host, star) end
+ 	if needle then set_tex(r.arrow, needle) end
+@@ -794,6 +797,16 @@ function UICoopParty:Fill(r, v, tg)
+ 		put(r.host, x + ux(m, V.star_gap), uy(V.star_y))
+ 		x = x + ux(m, V.star_gap + V.star)
+ 	end
++	local api = rawget(_G, "coop")
++	local talking = api and api.voice_speaking and v.avatar and api.voice_speaking(v.avatar) or false
++	show(r.voice, talking)
++	if talking then
++		local mic = "coop_hud_mic"
++		set_tex(r.voice, mic)
++		tint(r.voice, argb(255, 0x7dffcf))
++		put(r.voice, x + ux(m, 3), uy(V.nick_y + 1), ux(m, 12), uy(12))
++		x = x + ux(m, 17)
++	end
+ 	-- the metres end at 222 px (tabular digits), never over the nick; a long text (a map, "loading") pushes the arrow on
+ 	local dist = place_text(v) or ""
+ 	local dw = dist ~= "" and self:TextWidth(r, dist, true) or 0
+diff --git a/gamedata/scripts/coop_core_player.script b/gamedata/scripts/coop_core_player.script
+index bccefbe..3be3498 100644
+--- a/gamedata/scripts/coop_core_player.script
++++ b/gamedata/scripts/coop_core_player.script
+@@ -108,9 +108,13 @@ local function session_owner()
+ end
+ 
+ -- PDA tip + a chat line.
+-local function notice(text, icon)
++local function notice(text, icon, voice_nick)
+ 	local chat = rawget(_G, "coop_core_chat")
+-	if chat and chat.system then pcall(chat.system, text) end
++	if voice_nick and chat and chat.voice_notice then
++		pcall(chat.voice_notice, voice_nick, tr("st_coop_voice_speaking", "speaking"))
++	elseif chat and chat.system then
++		pcall(chat.system, text)
++	end
+ 	local actor = db.actor
+ 	if actor then
+ 		pcall(function()
+@@ -120,6 +124,12 @@ local function notice(text, icon)
+ 	log("%s", text)
+ end
+ 
++function voice_notice(nick)
++	nick = tostring(nick or "")
++	if nick == "" then return end
++	notice(string_format("%s %s", nick, tr("st_coop_voice_speaking", "speaking")), "coop_hud_mic", nick)
++end
++
+ local function hud_msg(text)
+ 	local am = rawget(_G, "actor_menu")
+ 	if am and am.set_msg then pcall(am.set_msg, 1, text, 4) end
+diff --git a/gamedata/scripts/coop_menu_options.script b/gamedata/scripts/coop_menu_options.script
+index 56e9615..9b83ba3 100644
+--- a/gamedata/scripts/coop_menu_options.script
++++ b/gamedata/scripts/coop_menu_options.script
+@@ -28,6 +28,30 @@ local DETAIL_KEYS = {
+ 	{ "insert", "st_coop_key_insert", "DIK_INSERT" },
+ 	{ "delete", "st_coop_key_delete", "DIK_DELETE" },
+ }
++local function device_choices(kind)
++	local content = { { "-1", "Windows default" } }
++	local api = rawget(_G, "coop")
++	local ok, devices = pcall(function() return api and api.voice_devices and api.voice_devices(kind == "input") end)
++	if ok and type(devices) == "table" then
++		for _, device in ipairs(devices) do
++			if type(device) == "table" and tonumber(device.id) and type(device.name) == "string" then
++				if tonumber(device.id) == -1 then content[1][2] = device.name
++				else content[#content + 1] = { tostring(device.id), device.name } end
++			end
++		end
++	end
++	return content
++end
++
++local function bound_voice_key()
++	local action = key_bindings and key_bindings.kCUSTOM25
++	if not action or type(dik_to_bind) ~= "function" then return nil end
++	for dik = 1, 255 do
++		local ok, bound = pcall(dik_to_bind, dik)
++		if ok and bound == action then return dik end
++	end
++	return nil
++end
+ 
+ -- Check box bound to an integer console variable (coop_nametags*: CCC_Integer 0..1). R5 I1: without bool_to_num the
+ -- stock ui_options.On_Accept sends "on"/"off", which CCC_Integer reads as 0, so the box could never switch it on.
+@@ -44,7 +68,53 @@ local function slide(id, link)
+ 	return { id = "slide_" .. id, type = "slide", link = link, text = "ui_mm_menu_" .. id, size = { 512, 50 } }
+ end
+ 
++-- Stock ui_options passes v.val (the value *type*: 0 string, 1 bool, 2 float) as the r_value default, not v.def.
++-- A missing line therefore showed a track at its minimum and a list at its first item while the engine used the
++-- real default (the VAD threshold looked like 100 although the engine ran with 650). Write the intended defaults
++-- once, before the tree is built; existing player values are never touched.
++local function seed_option(cfg, id, value)
++	local key = "coop/coop_player/" .. id
++	local ok, current = pcall(function() return cfg:r_value("options", key, 0, nil) end)
++	if not ok or current ~= nil then return end
++	pcall(function() cfg:w_value("options", key, value) end)
++end
++
++local function seed_defaults()
++	local am = rawget(_G, "axr_main")
++	local cfg = am and am.config
++	if not cfg then return end
++	seed_option(cfg, "voice_mode", "0")
++	seed_option(cfg, "voice_threshold", 650)
++	seed_option(cfg, "voice_input", "-1")
++	seed_option(cfg, "voice_output", "-1")
++	seed_option(cfg, "voice_key", 47)
++	seed_option(cfg, "compass_fov", "160")
++	seed_option(cfg, "hud_parallax_strength", 100)
++	seed_option(cfg, "hud_detail_key", DETAIL_DEFAULT)
++	seed_option(cfg, "voice_hud", true)
++
++	-- One-time repair of the old options bug: a missing threshold was read as v.val (2, the float type), clamped to
++	-- the track minimum 100 and saved. VAD at 100 hears the room and never releases, which is exactly the "PTT stays
++	-- on" report. Move that known-bad pair to the real default (PTT, 650); a later deliberate VAD 100 is left alone.
++	local ok, fixed = pcall(function() return cfg:r_value("options", "coop/coop_player/voice_fix_20261130", 1, false) end)
++	if ok and fixed ~= true then
++		local okm, mode = pcall(function() return cfg:r_value("options", "coop/coop_player/voice_mode", 0, "0") end)
++		local okt, threshold = pcall(function() return cfg:r_value("options", "coop/coop_player/voice_threshold", 2, 650) end)
++		if okm and okt and tostring(mode) == "1" and tonumber(threshold) == 100 then
++			pcall(function()
++				cfg:w_value("options", "coop/coop_player/voice_mode", "0")
++				cfg:w_value("options", "coop/coop_player/voice_threshold", 650)
++			end)
++			if type(log) == "function" then pcall(log, "[coop-voice] old VAD/100 setting moved to PTT/650") end
++		end
++		pcall(function() cfg:w_value("options", "coop/coop_player/voice_fix_20261130", true) end)
++		-- Persist the marker (and the defaults seeded above) so a deliberate VAD 100 set later is not migrated again.
++		pcall(function() cfg:save() end)
++	end
++end
++
+ function build_page()
++	seed_defaults()
+ 	return {
+ 		id = "coop", gr = {
+ 			{ id = "coop_player", sh = true, gr = {
+@@ -57,6 +127,15 @@ function build_page()
+ 				flag("player_spots", true),
+ 				flag("chat_feed", true),
+ 				flag("actor_voice", true),
++				{ id = "voice_mode", type = "list", val = 0, def = "0", no_str = true,
++					content = { { "0", "st_coop_voice_ptt" }, { "1", "st_coop_voice_vad" } } },
++				{ id = "voice_key_note", type = "desc", text = "kb_coop_voice", clr = { 255, 200, 200, 200 } },
++				{ id = "voice_threshold", type = "track", val = 2, min = 100, max = 5000, step = 100, def = 650 },
++				{ id = "voice_input", type = "list", val = 0, def = "-1", no_str = true, content = device_choices("input") },
++				{ id = "voice_output", type = "list", val = 0, def = "-1", no_str = true, content = device_choices("output") },
++				check("voice_test", "coop_voice_loopback"),
++				flag("voice_hud", true),
++				{ id = "voice_devices_note", type = "desc", text = "st_coop_voice_devices_note", clr = { 255, 200, 200, 200 } },
+ 				-- HUD v2 (docs\HUD_V2.md): the compass bar, its field of view, where the ping key is
+ 				flag("compass_hud", true),
+ 				{ id = "compass_fov", type = "list", val = 0, def = "160", no_str = true,
+@@ -155,13 +234,49 @@ function apply_player_flags()
+ 	if chat and chat.set_feed_enabled then pcall(chat.set_feed_enabled, player_flag("chat_feed")) end
+ 	local net = rawget(_G, "coop_hud_netgraph")
+ 	if net and net.set_enabled then pcall(net.set_enabled, player_flag("netgraph", false)) end
++	local voice = rawget(_G, "coop_hud_voice")
++	if voice and voice.set_enabled then pcall(voice.set_enabled, player_flag("voice_hud")) end
++end
++
++local function voice_command(name, value)
++	if type(exec_console_cmd) == "function" then pcall(exec_console_cmd, name .. " " .. tostring(value)) end
++end
++
++local function apply_voice_settings()
++	local mode = tonumber(player_value("voice_mode", "0")) or 0
++	local key = bound_voice_key() or tonumber(player_value("voice_key", "47")) or 47
++	local threshold = tonumber(player_value("voice_threshold", 650, 2)) or 650
++	local input = tonumber(player_value("voice_input", "-1")) or -1
++	local output = tonumber(player_value("voice_output", "-1")) or -1
++	voice_command("coop_voice_mode", math.min(1, math.max(0, mode)))
++	voice_command("coop_voice_key", math.min(255, math.max(1, key)))
++	voice_command("coop_voice_threshold", math.min(10000, math.max(0, threshold)))
++	voice_command("coop_voice_input", math.min(255, math.max(-1, input)))
++	voice_command("coop_voice_output", math.min(255, math.max(-1, output)))
+ end
+ 
+-local function on_option_change() apply_player_flags() end
+-local function actor_on_first_update() apply_player_flags() end
++local function on_option_change() apply_player_flags(); apply_voice_settings() end
++local function actor_on_first_update() apply_player_flags(); apply_voice_settings() end
++local last_voice_key, next_voice_key_check = nil, 0
++local function sync_voice_key()
++	local tg = type(time_global) == "function" and time_global() or 0
++	if tg < next_voice_key_check then return end
++	next_voice_key_check = tg + 500
++	local key = bound_voice_key() or tonumber(player_value("voice_key", "47")) or 47
++	if key ~= last_voice_key then
++		last_voice_key = key
++		voice_command("coop_voice_key", math.min(255, math.max(1, key)))
++	end
++end
+ 
+ function on_game_start()
+ 	if not rawget(_G, "coop") then return end
++	seed_defaults() -- also when the player never opens Options: the first update must see the repaired mode
++	-- Apply at once, not only on the first actor update: the level is already up while it loads, and a stale
++	-- user.ltx VAD/100 would open the microphone for those frames.
++	apply_player_flags()
++	apply_voice_settings()
+ 	RegisterScriptCallback("on_option_change", on_option_change)
+ 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
++	RegisterScriptCallback("actor_on_update", sync_voice_key)
+ end
+diff --git a/gamedata/scripts/modxml_coop_menu.script b/gamedata/scripts/modxml_coop_menu.script
+index 1dfcb8b..5d21016 100644
+--- a/gamedata/scripts/modxml_coop_menu.script
++++ b/gamedata/scripts/modxml_coop_menu.script
+@@ -59,8 +59,12 @@ function inject_keybinding(xml_file_name, xml_obj)
+ 		local groups = xml_obj:query("group[name=kb_grp_common]")
+ 		local g = groups and groups[1]
+ 		if not g then return end
+-		if #xml_obj:query("command[id=kb_coop_chat]") > 0 then return end
+-		xml_obj:insertFromXMLString([[<command id="kb_coop_chat" exe="chat"/>]], g, #g.kids)
++		if #xml_obj:query("command[id=kb_coop_chat]") == 0 then
++			xml_obj:insertFromXMLString([[<command id="kb_coop_chat" exe="chat"/>]], g, #g.kids)
++		end
++		if #xml_obj:query("command[id=kb_coop_voice]") == 0 then
++			xml_obj:insertFromXMLString([[<command id="kb_coop_voice" exe="custom25"/>]], g, #g.kids)
++		end
+ 	end)
+ 	if not ok then printf("! [coop-menu] chat key binding entry not added: %s", tostring(err)) end
+ end
+diff --git a/tools/make_hud_atlas.py b/tools/make_hud_atlas.py
+index 2a87825..821e1c1 100644
+--- a/tools/make_hud_atlas.py
++++ b/tools/make_hud_atlas.py
+@@ -310,6 +310,13 @@ def transition():  # a level changer: a gate with an arrow through it
+     return glyph(arch, dark=arrow)
+ 
+ 
++def microphone():  # speaking indicator, also used by the party panel and world name tags
++    head = rect(-0.27, -0.78, 0.27, 0.24, radius=0.24)
++    stem = rect(-0.075, 0.16, 0.075, 0.58)
++    stand = union(rect(-0.42, 0.48, 0.42, 0.62, radius=0.08), rect(-0.10, 0.60, 0.10, 0.78))
++    return glyph(union(head, stem, stand))
++
++
+ def white(n=8):
+     return Image.new("RGBA", (n, n), (255, 255, 255, 255))
+ 
+@@ -360,6 +367,7 @@ GLYPHS = [
+     ("coop_hud_npc", npc, 192, 128),
+     ("coop_hud_sleep", sleep, 224, 128),
+     ("coop_hud_transition", transition, 0, 160),
++    ("coop_hud_mic", microphone, 128, 160),
+ ]
+ 
+ 

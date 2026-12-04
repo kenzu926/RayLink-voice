@@ -1,0 +1,340 @@
+diff --git a/.gitignore b/.gitignore
+index 79ddee2..cccf3fe 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -37,4 +37,20 @@ compressor/mod/
+ 
+ # emacs temp file
+ \#*\#
+-*~
+\ No newline at end of file
++*~
++
++# Internal project documentation is maintained privately, not in public snapshots.
++/HEADLESS_AUDIT.md
++/src/xrGame/coop/README.md
++/AGENTS.md
++/CLAUDE.md
++/TZ.md
++/SPEC.md
++/DESIGN.md
++/MODLOG.md
++/docs/CODE_RULES.md
++/docs/TESTERS.md
++/docs/plans/
++/docs/reviews/
++/logic-md/
++/temp/
+\ No newline at end of file
+diff --git a/src/xrCoop/coop_limits.h b/src/xrCoop/coop_limits.h
+index ea14116..d54e025 100644
+--- a/src/xrCoop/coop_limits.h
++++ b/src/xrCoop/coop_limits.h
+@@ -197,6 +197,8 @@ constexpr RateRule kClientRateRules[] = {
+ 	// client between the two is written by the trust check before the session drops anything; 24 in a row, twice the gate's burst
+ 	// (a lag spike of 0.8 s of the fastest stream arrives whole).
+ 	{Msg::VehicleInput, 24, 16},
++	// Voice frames are 20 ms and are not queued or resent. Leave room for a short frame hitch; the payload itself is size-checked.
++	{Msg::VoiceFrame, 16, 20},
+ };
+ 
+ // Protocol 31: the slot ids a client may hold, 1 .. kMaxClientSlots (= kMaxPlayers: a server's 16 clients, F5-SEAT-1). Every
+diff --git a/src/xrCoop/coop_protocol.cpp b/src/xrCoop/coop_protocol.cpp
+index f4e82f5..4faf634 100644
+--- a/src/xrCoop/coop_protocol.cpp
++++ b/src/xrCoop/coop_protocol.cpp
+@@ -142,6 +142,7 @@ const char* msg_name(Msg type)
+ 	case Msg::LoadWait: return "LoadWait";
+ 	case Msg::LoadReady: return "LoadReady";
+ 	case Msg::LevelJournal: return "LevelJournal"; // R32, protocol 34
++	case Msg::VoiceFrame: return "VoiceFrame";
+ 	case Msg::LevelJournalAck: return "LevelJournalAck";
+ 
+ 	case Msg::ScriptEvent: return "ScriptEvent";
+@@ -310,7 +311,8 @@ MsgSender msg_sender(Msg type)
+ 	case Msg::PeerList:
+ 	case Msg::Chat:
+ 	case Msg::WorldEpoch:
+-	case Msg::OperatorCommand: return MsgSender::Either;
++	case Msg::OperatorCommand:
++	case Msg::VoiceFrame: return MsgSender::Either;
+ 	}
+ 	return MsgSender::Either; // not a message of the protocol: no handler takes it
+ }
+diff --git a/src/xrCoop/coop_protocol.h b/src/xrCoop/coop_protocol.h
+index 5d4a191..30b03df 100644
+--- a/src/xrCoop/coop_protocol.h
++++ b/src/xrCoop/coop_protocol.h
+@@ -105,7 +105,8 @@ namespace coop
+ //    layout change (srv/coop_mapserver_rules.h): a map server may ask its world StateDumpRequest and EntityResync, EntityDied and
+ //    EntityHash reach the map servers. The ItemState blob carries a u16 version per tagged field (coop_item_tags.h, blob tag 12),
+ //    the EntitySpawn tail the initial state of an item (coop_initial_rules.h). Dev 57 (33) and 34 never meet: Hello refuses it.
+-constexpr uint32_t kProtocolVersion = 34;
++// 35: VoiceFrame (0x0200), unreliable local-voice audio from a player to the authority of his level.
++constexpr uint32_t kProtocolVersion = 35;
+ constexpr uint16_t kDefaultPort = 27960;
+ // The most seats that play the wire carries (F5-SEAT-1, TZ 6.7 and R19, Dev build 58): a server's 16 clients (its own seat plays
+ // no character, SessionConfig::host_plays; limits::client_capacity). How many a session has is its mode's: the start says
+@@ -290,6 +291,7 @@ enum class Msg : uint16_t
+ 	// applies any entry, and answers it.
+ 	LevelJournal = 0x01E0, // map server -> world server: u32 seq, u16 n, n x {u8 op, varu len, body}
+ 	LevelJournalAck = 0x01E1, // world server -> that map server: u32 upto, the refused entries, an id block
++	VoiceFrame = 0x0200, // client -> level authority -> nearby clients, unreliable: host id, sequence, position, 20 ms μ-law
+ 
+ 	// scripting and diagnostics
+ 	ScriptEvent = 0x01A0, // Lua RPC
+diff --git a/src/xrCoop/coop_world_gate.h b/src/xrCoop/coop_world_gate.h
+index 720133d..4e17c0e 100644
+--- a/src/xrCoop/coop_world_gate.h
++++ b/src/xrCoop/coop_world_gate.h
+@@ -112,6 +112,7 @@ inline Need need_of(Msg type)
+ 	case Msg::PlayerEquip: // periodic refresh and a resend at every join
+ 	case Msg::PlayerAnim:
+ 	case Msg::PlayerShot:
++	case Msg::VoiceFrame: // stale voice from a world that has been replaced is discarded
+ 	case Msg::PlayerGrenade:
+ 	case Msg::PlayerHit: // a hit of a world that is gone must not hurt the next one
+ 	case Msg::EntitySnapshot: // unreliable lane
+diff --git a/src/xrCoop/srv/coop_scope.h b/src/xrCoop/srv/coop_scope.h
+index 41e8de0..8c1eade 100644
+--- a/src/xrCoop/srv/coop_scope.h
++++ b/src/xrCoop/srv/coop_scope.h
+@@ -135,6 +135,7 @@ inline bool scope_row(Msg type, Scope& out)
+ 	case Msg::PlayerEquip:
+ 	case Msg::PlayerAnim:
+ 	case Msg::PlayerShot:
++	case Msg::VoiceFrame: // local voice is handled by the authority of the sender's level
+ 	case Msg::PlayerGrenade:
+ 	case Msg::PlayerHit:
+ 	case Msg::EntitySpawn:
+diff --git a/src/xrGame/coop/coop_presence.cpp b/src/xrGame/coop/coop_presence.cpp
+index 4cda24a..a2d5a09 100644
+--- a/src/xrGame/coop/coop_presence.cpp
++++ b/src/xrGame/coop/coop_presence.cpp
+@@ -1,6 +1,7 @@
+ // Anomaly Coop — presence of other players (WP8). See coop_presence.h.
+ #include "stdafx.h"
+ #include "coop_presence.h"
++#include "coop_voice.h"
+ #include "coop_survival.h"
+ #include "coop_manager.h"
+ #include "xrCoop/coop_mode.h"
+@@ -158,6 +159,7 @@ struct Tag
+ 	nametag::State state = nametag::State::Alive;
+ 	float dist = 0.f;
+ 	bool behind_wall = false;
++	bool speaking = false;
+ 	u32 rgb = 0xffffff; // the player's colour
+ };
+ xr_vector<Tag> g_tags;
+@@ -173,6 +175,7 @@ xr_string g_unit_m, g_unit_km;
+ struct TagIcons
+ {
+ 	CUIStaticItem item[3]; // nametag::Icon: Chevron, Down, Skull
++	CUIStaticItem microphone;
+ };
+ TagIcons* g_tag_icons = nullptr;
+ 
+@@ -795,6 +798,7 @@ void build_tags()
+ 		tag.nick = p.nick.c_str();
+ 		tag.dist = dist;
+ 		tag.behind_wall = behind_wall;
++		tag.speaking = voice::is_speaking(p.local_id);
+ 		tag.rgb = player_rgb(p.peer, players);
+ 		char line[64];
+ 		nametag::format_line(line, sizeof(line), tag.state, g_nametags_dist != 0, dist,
+@@ -956,6 +960,7 @@ void init() { items::set_weapon_fired_handler(&on_weapon_shot); }
+ void install_server(Session& s)
+ {
+ 	s.on(Msg::PlayerShot, &on_shot_msg);
++	voice::install_server(s);
+ 	sound::install_server(s); // W5 C2: NPC sounds and avatar steps ride on presence (no own line in coop_sync)
+ 	lamps::install_server(s);
+ }
+@@ -963,6 +968,7 @@ void install_server(Session& s)
+ void install_client(Endpoint& e)
+ {
+ 	e.on(Msg::PlayerShot, &on_shot_msg);
++	voice::install_client(e);
+ 	sound::install_client(e);
+ 	lamps::install_client(e);
+ }
+@@ -972,6 +978,7 @@ void register_console()
+ 	CMD4(CCC_Integer, "coop_nametags", &g_nametags, 0, 1);
+ 	CMD4(CCC_Integer, "coop_nametags_dist", &g_nametags_dist, 0, 1);
+ 	sound::register_console();
++	voice::register_console();
+ 	requests::register_console(); // W5 C2.1 (coop_client_hit_perks)
+ }
+ 
+@@ -993,11 +1000,13 @@ void reset()
+ 	xr_delete(g_tag_icons);
+ 	xr_delete(g_cache);
+ 	sound::reset();
++	voice::reset();
+ 	lamps::reset();
+ }
+ 
+ void frame()
+ {
++	voice::frame();
+ 	sound::frame();
+ 	if (!world_up() || !live()) // world gate: no tags while the level is built or torn down
+ 	{
+@@ -1036,6 +1045,7 @@ void print_status()
+ 		::Msg("[coop]   presence: npc weapon sounds in %llu, flinches %llu, helicopter events %llu", g_stat.npc_sounds_in,
+ 		    g_stat.flinches_in, g_stat.heli_events_in);
+ 	sound::print_status();
++	voice::print_status();
+ 	lamps::print_status();
+ }
+ 
+@@ -1068,6 +1078,7 @@ void tag_icon(nametag::Icon icon, float cx, float cy, float size, u32 color)
+ 		static const char* const ids[3] = {"coop_hud_chevron", "coop_hud_down", "coop_hud_skull"};
+ 		for (u32 i = 0; i < 3; ++i)
+ 			CUITextureMaster::InitTexture(ids[i], &g_tag_icons->item[i]);
++		CUITextureMaster::InitTexture("coop_hud_mic", &g_tag_icons->microphone);
+ 	}
+ 	CUIStaticItem& it = g_tag_icons->item[u32(icon) % 3];
+ 	// the static item lives in 1024x768 UI units (the UI scales them to the screen)
+@@ -1077,6 +1088,18 @@ void tag_icon(nametag::Icon icon, float cx, float cy, float size, u32 color)
+ 	it.SetTextureColor(color);
+ 	it.Render();
+ }
++
++void tag_microphone(float cx, float cy, float size, u32 color)
++{
++	if ((color >> 24) == 0 || size <= 0.f) return;
++	if (!g_tag_icons) return;
++	CUIStaticItem& it = g_tag_icons->microphone;
++	const float sx = UI_BASE_WIDTH / float(Device.dwWidth), sy = UI_BASE_HEIGHT / float(Device.dwHeight);
++	it.SetSize(Fvector2().set(size * sx, size * sy));
++	it.SetPos((cx - size * 0.5f) * sx, (cy - size * 0.5f) * sy);
++	it.SetTextureColor(color);
++	it.Render();
++}
+ } // namespace
+ 
+ void render_hud()
+@@ -1114,6 +1137,8 @@ void render_hud()
+ 		const bool has_line = !tag.line.empty();
+ 		const nametag::Stack st = nametag::stack(y, nick_h, line_h, icon, P.gap_px * ui, has_line);
+ 		tag_icon(lk.icon, x, st.icon_cy, icon * lk.icon_scale, nametag::argb(lk.icon_alpha * aim, lk.icon_rgb));
++		if (tag.speaking)
++			tag_microphone(x, floorf(st.nick_y - 10.f * ui), 15.f * ui, nametag::argb(aim, 0x7dffcf));
+ 		if (has_line)
+ 			tag_text(fl, x, floorf(st.line_y), tag.line.c_str(), lk.line_rgb, lk.line_alpha * aim, P);
+ 		tag_text(fn, x, floorf(st.nick_y), tag.nick.c_str(), lk.nick_rgb, lk.alpha * aim, P);
+diff --git a/src/xrGame/coop/coop_script.cpp b/src/xrGame/coop/coop_script.cpp
+index fd80a90..d0b8eef 100644
+--- a/src/xrGame/coop/coop_script.cpp
++++ b/src/xrGame/coop/coop_script.cpp
+@@ -10,6 +10,7 @@
+ #include "coop_story.h"
+ #include "coop_survival.h"
+ #include "coop_players.h" // players::avatar_safemode (coop_equip.cpp)
++#include "coop_voice.h"
+ #include "coop_instrument.h"
+ #include "coop_dialog.h" // W11: dialog::host_talk_holder
+ #include "coop_requests.h" // R3 В2 review: requests::lua_explode_as
+@@ -728,6 +729,46 @@ bool arg_id(lua_State* L, int idx, lua_Number& out)
+ 	return out >= 0 && out <= lua_Number(0xffffffffu);
+ }
+ 
++int l_voice_speaking(lua_State* L)
++{
++	lua_Number id = 0;
++	if (!arg_id(L, 1, id) || id > 0xffff)
++	{
++		lua_pushboolean(L, false);
++		return 1;
++	}
++	lua_pushboolean(L, voice::is_speaking(u16(id)));
++	return 1;
++}
++
++int l_voice_self_speaking(lua_State* L)
++{
++	lua_pushboolean(L, voice::is_local_speaking());
++	return 1;
++}
++
++int l_voice_devices(lua_State* L)
++{
++	const bool input = lua_toboolean(L, 1) != 0;
++	const u32 count = input ? voice::input_device_count() : voice::output_device_count();
++	lua_createtable(L, int(count) + 1, 0);
++	lua_createtable(L, 0, 2);
++	lua_pushnumber(L, -1); lua_setfield(L, -2, "id");
++	lua_pushstring(L, "Windows default"); lua_setfield(L, -2, "name");
++	lua_rawseti(L, -2, 1);
++	for (u32 i = 0; i < count; ++i)
++	{
++		char name[256]{};
++		const bool ok = input ? voice::input_device_name(i, name, sizeof(name)) : voice::output_device_name(i, name, sizeof(name));
++		if (!ok) continue;
++		lua_createtable(L, 0, 2);
++		lua_pushnumber(L, i); lua_setfield(L, -2, "id");
++		lua_pushstring(L, name); lua_setfield(L, -2, "name");
++		lua_rawseti(L, -2, int(i) + 2);
++	}
++	return 1;
++}
++
+ // Plan 2026-11-12 stage 3 (xrCoop/coop_roster.h): whether the host's seat is a player. A host knows its own (a dedicated host's is not), a
+ // client from peer 0's row (Welcome flags HostSeatPlays); a session with no row 0 (a map server's) counts as an ordinary host.
+ bool host_seat_plays()
+@@ -2021,6 +2062,9 @@ int l_protocol(lua_State* L)
+ void register_raw(lua_State* L)
+ {
+ 	static const luaL_Reg fns[] = {
++		{"voice_speaking", &l_voice_speaking},
++		{"voice_self_speaking", &l_voice_self_speaking},
++		{"voice_devices", &l_voice_devices},
+ 		{"players", &l_players},
+ 		{"server_link", &l_server_link}, // plan 2026-11-12 stage 3
+ 		{"has_host_rights", &l_has_host_rights},
+diff --git a/src/xrGame/xrGame.vcxproj b/src/xrGame/xrGame.vcxproj
+index 120671b..502cf93 100644
+--- a/src/xrGame/xrGame.vcxproj
++++ b/src/xrGame/xrGame.vcxproj
+@@ -463,6 +463,7 @@
+     <ClInclude Include="coop\coop_money.h" />
+     <ClInclude Include="coop\coop_ai.h" />
+     <ClInclude Include="coop\coop_sound.h" />
++    <ClInclude Include="coop\coop_voice.h" />
+     <ClInclude Include="coop\coop_objects.h" />
+     <ClInclude Include="coop\coop_writer.h" />
+     <ClInclude Include="coop\coop_presence.h" />
+@@ -2163,6 +2164,7 @@
+     <ClCompile Include="coop\coop_money.cpp" />
+     <ClCompile Include="coop\coop_ai.cpp" />
+     <ClCompile Include="coop\coop_sound.cpp" />
++    <ClCompile Include="coop\coop_voice.cpp" />
+     <ClCompile Include="coop\coop_objects.cpp" />
+     <ClCompile Include="coop\coop_writer.cpp" />
+     <ClCompile Include="coop\coop_presence.cpp" />
+diff --git a/src/xrGame/xrGame.vcxproj.filters b/src/xrGame/xrGame.vcxproj.filters
+index 5b5a5ac..5154e90 100644
+--- a/src/xrGame/xrGame.vcxproj.filters
++++ b/src/xrGame/xrGame.vcxproj.filters
+@@ -2586,6 +2586,9 @@
+     <ClInclude Include="coop\coop_sound.h">
+       <Filter>Coop</Filter>
+     </ClInclude>
++    <ClInclude Include="coop\coop_voice.h">
++      <Filter>Coop</Filter>
++    </ClInclude>
+     <ClInclude Include="coop\coop_objects.h">
+       <Filter>Coop</Filter>
+     </ClInclude>
+@@ -7646,6 +7649,9 @@
+     <ClCompile Include="coop\coop_sound.cpp">
+       <Filter>Coop</Filter>
+     </ClCompile>
++    <ClCompile Include="coop\coop_voice.cpp">
++      <Filter>Coop</Filter>
++    </ClCompile>
+     <ClCompile Include="coop\coop_objects.cpp">
+       <Filter>Coop</Filter>
+     </ClCompile>
