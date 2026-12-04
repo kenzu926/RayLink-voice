@@ -1,0 +1,18 @@
+# Generated builds and release artifacts
+build/
+dist/
+_build/
+releases/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.7z
+
+# Local and editor files
+.env
+*.log
+*.tmp
+__pycache__/
+.vs/
+.vscode/
